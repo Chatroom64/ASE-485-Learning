@@ -1,0 +1,11 @@
+.wheel-container, .arrow-container,.results{
+    display: flex;
+    justify-content: center;
+}
+.spin-btn-container{
+    display: flex;
+    justify-content: center;
+}
+.spin-btn{
+    padding: 20px;
+}

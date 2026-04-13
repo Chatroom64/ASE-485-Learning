@@ -1,8 +1,8 @@
 // Functions
 function renderWheel(svg, list) {
     svg.innerHTML = "";
-    const cx = 150;
-    const cy = 150;
+    const cx = 200;
+    const cy = 200;
     const r = 140;
     const anglePerSlice = 360 / list.items.length;
     list.items.forEach((item, i) => {
@@ -18,10 +18,10 @@ function renderWheel(svg, list) {
         const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
         text.setAttribute("x", x.toString());
         text.setAttribute("y", y.toString());
-        // text.setAttribute("fill", "#000");
-        // text.setAttribute("font-size", "12");
-        // text.setAttribute("text-anchor", "middle");
-        // text.setAttribute("dominant-baseline", "middle");
+        text.setAttribute("fill", "#000");
+        text.setAttribute("font-size", "15");
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("dominant-baseline", "middle");
         text.textContent = item;
         // rotate text to match slice
         let rotation = midAngle;
@@ -79,7 +79,40 @@ function getResult(state) {
     const result = Math.floor((360 - normalized) / anglePerSlice) % items.length;
     return items[result] || "";
 }
-let lists = [];
+const listItem = document.getElementById("listItem");
+const addItemBtn = document.getElementById("addItemBtn");
+const itemListPV = document.getElementById("itemListPV");
+addItemBtn.onclick = () => {
+    const value = listItem.value.trim();
+    if (!value)
+        return;
+    tempItems.push(value);
+    listItem.value = "";
+    renderPreview();
+};
+function renderPreview() {
+    itemListPV.innerHTML = "";
+    tempItems.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        // delete button
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "x";
+        delBtn.onclick = () => {
+            tempItems.splice(index, 1);
+            renderPreview();
+        };
+        li.appendChild(delBtn);
+        itemListPV.appendChild(li);
+    });
+}
+const defaultList = {
+    id: "default",
+    name: "Default",
+    items: ["A", "B", "C", "D"]
+};
+let tempItems = [];
+let lists = [defaultList];
 localStorage.setItem("lists", JSON.stringify(lists));
 // Test
 const svg = document.getElementById("wheel");
@@ -87,12 +120,27 @@ if (!svg)
     throw new Error("SVG element not found.");
 const resultDiv = document.getElementById("result");
 const spinBtn = document.getElementById("spinBtn");
+const saveListBtn = document.getElementById("saveListBtn");
+const listNameInput = document.getElementById("listName");
+saveListBtn.onclick = () => {
+    if (tempItems.length === 0)
+        return;
+    const newList = {
+        id: crypto.randomUUID(),
+        name: listNameInput.value || "Untitled",
+        items: [...tempItems]
+    };
+    lists.push(newList);
+    // set as current wheel
+    state.currentList = newList;
+    renderWheel(svg, newList);
+    // reset creator
+    tempItems = [];
+    listNameInput.value = "";
+    renderPreview();
+};
 const state = {
-    currentList: {
-        id: "1",
-        name: "Test",
-        items: ["A", "B", "C", "D", "E"]
-    },
+    currentList: defaultList,
     rotation: 0,
     spinning: false
 };

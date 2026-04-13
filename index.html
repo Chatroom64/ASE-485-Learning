@@ -1,16 +1,34 @@
 <html>
+    <meta charset="UTF-8">
     <head>
         <title>Decision Wheel</title>
         <link rel="icon" href="">
         <link rel="stylesheet" href="styles.css">
     </head>
-    <svg id="wheel" width="300" height="300"></svg>
-
-    <button id="spinBtn">Spin</button>
-
-    <div id="result"></div>
     <body>
-        <script type="module" src="./dist/wheel.js"></script>
-
+    <h1 class="heading">Welcome to the Decision Wheel!</h1>
+    <div class="list-container">
+        <input id="listName" placeholder="List Name" />
+        <div>
+            <input id="listItem" placeholder="Add Item"/>
+            <button id="addItemBtn">Add</button>
+        </div>
+        
+        <ul id="itemListPV"></ul>
+        <button id="saveListBtn">Save</button>
+    </div>
+    <div class="arrow-container">
+        <h1>&#8964;</h1>
+    </div>   
+    <div class="wheel-container">
+        
+        <svg id="wheel" width="400px" height="400px"></svg>
+        
+    </div>
+    <div id="spinBtnContainer" class="spin-btn-container">
+        <button id="spinBtn" class="spin-btn">Spin</button>
+    </div>
+    <div id="result" class="results"></div>
+    <script type="module" src="./dist/wheel.js"></script>
     </body>
 </html>

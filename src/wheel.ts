@@ -15,8 +15,8 @@ type WheelState = {
 function renderWheel(svg: SVGSVGElement, list: List) {
   svg.innerHTML = "";
 
-  const cx = 150;
-  const cy = 150;
+  const cx = 200;
+  const cy = 200;
   const r = 140;
 
   const anglePerSlice = 360 / list.items.length;
@@ -35,10 +35,10 @@ function renderWheel(svg: SVGSVGElement, list: List) {
     const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
     text.setAttribute("x", x.toString());
     text.setAttribute("y", y.toString());
-    // text.setAttribute("fill", "#000");
-    // text.setAttribute("font-size", "12");
-    // text.setAttribute("text-anchor", "middle");
-    // text.setAttribute("dominant-baseline", "middle");
+    text.setAttribute("fill", "#000");
+    text.setAttribute("font-size", "15");
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("dominant-baseline", "middle");
 
     text.textContent = item;
 
@@ -91,7 +91,7 @@ function createSlicePath(cx: number, cy: number, r: number, startAngle: number, 
 }
 
 function polarToCartesian(cx: number, cy: number, r: number, angle: number) {
-  const rad = (angle - 90) * Math.PI / 180;
+  const rad = (angle-90) * Math.PI / 180;
   return {
     x: cx + r * Math.cos(rad),
     y: cy + r * Math.sin(rad)
@@ -114,8 +114,50 @@ function getResult(state: WheelState): string {
 
   return items[result] || "";
 }
+const listItem = document.getElementById("listItem") as HTMLInputElement;
+const addItemBtn = document.getElementById("addItemBtn")!;
+const itemListPV = document.getElementById("itemListPV")!;
 
-let lists: List[] = [];
+
+addItemBtn.onclick = () => {
+  const value = listItem.value.trim();
+  if (!value) return;
+
+  tempItems.push(value);
+  listItem.value = "";
+
+  renderPreview();
+};
+
+function renderPreview() {
+  itemListPV.innerHTML = "";
+
+  tempItems.forEach((item, index) => {
+    const li = document.createElement("li");
+    li.textContent = item;
+
+    // delete button
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "x";
+    delBtn.onclick = () => {
+      tempItems.splice(index, 1);
+      renderPreview();
+    };
+
+    li.appendChild(delBtn);
+    itemListPV.appendChild(li);
+  });
+}
+
+const defaultList: List = {
+  id: "default",
+  name: "Default",
+  items: ["A", "B", "C", "D"]
+};
+
+let tempItems: string[] = [];
+let lists: List[] = [defaultList];
+
 localStorage.setItem("lists", JSON.stringify(lists));
 // Test
 const svg = document.getElementById("wheel") as SVGSVGElement | null;
@@ -123,12 +165,32 @@ if (!svg) throw new Error("SVG element not found.")
 const resultDiv = document.getElementById("result")!;
 const spinBtn = document.getElementById("spinBtn")!;
 
+const saveListBtn = document.getElementById("saveListBtn")!;
+const listNameInput = document.getElementById("listName") as HTMLInputElement;
+
+saveListBtn.onclick = () => {
+  if (tempItems.length === 0) return;
+
+  const newList: List = {
+    id: crypto.randomUUID(),
+    name: listNameInput.value || "Untitled",
+    items: [...tempItems]
+  };
+
+  lists.push(newList);
+
+  // set as current wheel
+  state.currentList = newList;
+  renderWheel(svg, newList);
+
+  // reset creator
+  tempItems = [];
+  listNameInput.value = "";
+  renderPreview();
+};
+
 const state: WheelState = {
-    currentList: {
-        id: "1",
-        name: "Test",
-        items: ["A", "B", "C", "D", "E"]
-    },
+    currentList: defaultList,
     rotation: 0,
     spinning: false
 }
